@@ -1,0 +1,82 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel de Referidos</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <style>
+    :root{
+      --cives-purple:#41248A;
+      --cives-purple-2:#6A52A2;
+      --cives-yellow:#FBD445;
+      --cives-blue:#A9C8EA;
+      --cives-neutral:#E7E8E3;
+      --card:#F8F7FC;
+      --text:#1d1d1f;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body { margin:0; background:#fff; color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto; overflow-x:hidden; }
+    .layout{ position:relative; display:grid; grid-template-columns: 300px 1fr; gap: 12px; padding: 12px; height: 100vh; }
+    .card{ background:var(--card); border:1px solid var(--cives-neutral); border-radius:16px; padding:12px; }
+    .controls label{ display:block; font-size:12px; color:#5b5b5b; margin-top:10px; }
+    .row{ display:flex; gap:8px; }
+    .btn{ padding:8px 10px; background:var(--cives-purple-2); border:1px solid var(--cives-purple); color:white; border-radius:10px; cursor:pointer; }
+    .btn.secondary{ background:#fff; color:var(--cives-purple); }
+    .btn:hover{ filter:brightness(1.05); }
+    .field{ background:#fff; border:1px solid var(--cives-neutral); color:var(--text); border-radius:10px; padding:8px; outline:none; width:100%; }
+    small.muted{ color:#6b7280; }
+    #graph{ width:100%; height:100%; min-height:60vh; border-radius:16px; overflow:hidden; }
+    #detailsPanel{ position:fixed; right:16px; top:16px; z-index:20; width:min(380px, 38vw); max-height:80vh; overflow:auto; box-shadow:0 10px 30px rgba(0,0,0,.08); }
+    @media (max-width: 1024px){ .layout{ grid-template-columns: 1fr; height:auto; } #graph{ height: 60vh; } #detailsPanel{ position:static; width:100%; max-height:none; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="card controls">
+      <h1 style="margin:4px 0 8px; font-size:18px; color:var(--cives-purple)">Panel de Referidos</h1>
+
+      <div class="row" style="margin-top:10px">
+        <input id="q" class="field" placeholder="Buscar por ID o nombre…" />
+        <button id="go" class="btn">Ir</button>
+      </div>
+
+      <label>Esquema de color</label>
+      <select id="colorMode" class="field">
+        <option value="nivel">Por nivel</option>
+        <option value="cantidad">Por cantidad</option>
+      </select>
+
+      <label>Etiquetas</label>
+      <select id="labelMode" class="field">
+        <option value="auto">Auto</option>
+        <option value="siempre">Siempre</option>
+        <option value="nunca">Nunca</option>
+      </select>
+
+      <div style="margin-top:10px; font-size:12px">
+        <div>📦 Nodos: <b id="nodesCount">1</b> • Enlaces: <b id="linksCount">0</b></div>
+        <p class="muted">Consejos: click = expandir, <b>Shift+click</b> = colapsar, doble click = enfocar.</p>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button id="resetView" class="btn secondary">Reiniciar</button>
+      </div>
+    </aside>
+
+    <main class="card">
+      <div id="graph" data-api-base="{% url 'referidos_api' 'ROOT' %}"></div>
+    </main>
+  </div>
+
+  <aside class="card" id="detailsPanel">
+    <h2 style="margin:0 0 6px; font-size:16px; color:var(--cives-purple)">Detalles del nodo</h2>
+    <div id="details"><small class="muted">Selecciona un nodo…</small></div>
+  </aside>
+
+  <script src="https://unpkg.com/force-graph"></script>
+  <script src="{% static 'referidos/referidos.js' %}"></script>
+</body>
+</html>
